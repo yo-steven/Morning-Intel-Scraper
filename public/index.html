@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tech Intel Feed</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --paper:    #f3edd9;
+      --paper2:   #ede7d1;
+      --paper3:   #e5dfc7;
+      --ink:      #1a1610;
+      --ink2:     #46402e;
+      --ink3:     #8a806a;
+      --ink4:     #b8ae98;
+      --rule:     #c4b99a;
+      --rule2:    #a89e82;
+      --red:      #8c1c1c;
+      --red-dim:  #c8a0a0;
+      --green:    #1a4020;
+      --green-bg: #f0f5f0;
+      --green-dim:#a0c8a8;
+
+      --mono: 'IBM Plex Mono', monospace;
+      --serif: 'EB Garamond', Georgia, serif;
+      --body: 'Lora', Georgia, serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* MASTHEAD */
+    .masthead-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--paper);
+      border-bottom: 3px double var(--rule2);
+    }
+    .masthead-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+    .masthead-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 8px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .masthead-dateline {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink3);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .masthead-title {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      line-height: 1;
+    }
+    .masthead-actions { display: flex; align-items: center; gap: 8px; }
+
+    #generate-btn {
+      background: var(--red);
+      color: #f3edd9;
+      border: none;
+      padding: 7px 18px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.12s;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    #generate-btn:hover { background: #6e1414; }
+    #generate-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    #generate-btn .spinner {
+      width: 11px; height: 11px;
+      border: 1.5px solid rgba(243,237,217,0.3);
+      border-top-color: #f3edd9;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    #generate-btn.loading .spinner { display: block; }
+    #generate-btn.loading .btn-text { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .signout-btn {
+      background: transparent;
+      border: 1px solid var(--rule2);
+      color: var(--ink3);
+      padding: 6px 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.12s, border-color 0.12s;
+    }
+    .signout-btn:hover { color: var(--ink2); border-color: var(--ink3); }
+
+    .masthead-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+    }
+    .masthead-kicker {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--ink4);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* BODY */
+    .body-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 32px 80px;
+    }
+
+    /* SECTION HEADS */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--red);
+      white-space: nowrap;
+    }
+    .section-rule {
+      flex: 1;
+      height: 1px;
+      background: var(--rule);
+    }
+    .section-note {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--ink4);
+      white-space: nowrap;
+    }
+
+    /* CHANNEL GRID */
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      border: 1px solid var(--rule);
+      margin-bottom: 28px;
+    }
+    .ch-card {
+      padding: 14px 16px;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      cursor: pointer;
+      transition: background 0.1s;
+      user-select: none;
+      position: relative;
+    }
+    .ch-card:hover { background: var(--paper2); }
+    .ch-card.selected { background: var(--paper2); }
+    .ch-card.selected::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 3px;
+      background: var(--red);
+    }
+    .ch-card.disabled:not(.selected) { opacity: 0.32; cursor: not-allowed; }
+
+    .ch-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 3px;
+    }
+    .ch-name {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .ch-check {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--red);
+      opacity: 0;
+      transition: opacity 0.1s;
+      padding-top: 2px;
+    }
+    .ch-card.selected .ch-check { opacity: 1; }
+    .ch-cat {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .ch-bio {
+      font-family: var(--body);
+      font-size: 11.5px;
+      font-style: italic;
+      color: var(--ink3);
+      line-height: 1.45;
+      display: block;
+    }
+
+    /* DIVIDER */
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--rule);
+      margin: 0 0 28px;
+    }
+
+    /* RESULTS */
+    #results { display: none; }
+
+    /* SIGNAL */
+    .signal-section {
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--ink);
+    }
+    .signal-overline {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+      display: block;
+      margin-bottom: 10px;
+    }
+    .signal-headline {
+      font-family: var(--serif);
+      font-size: clamp(22px, 3vw, 32px);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 12px;
+      max-width: 820px;
+    }
+    .signal-deck {
+      font-family: var(--body);
+      font-size: 15px;
+      color: var(--ink2);
+      line-height: 1.7;
+      max-width: 720px;
+      border-left: 2px solid var(--rule);
+      padding-left: 16px;
+    }
+
+    /* ARTICLE ROWS */
+    .article-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      border-top: 1px solid var(--rule);
+      padding: 22px 0;
+    }
+    .article-row:last-child { border-bottom: 1px solid var(--rule); }
+
+    .art-thumb-col { padding-right: 20px; padding-top: 3px; }
+    .art-thumb {
+      width: 120px;
+      height: 68px;
+      object-fit: cover;
+      background: var(--paper3);
+      display: block;
+    }
+    .art-thumb-placeholder {
+      width: 120px;
+      height: 68px;
+      background: var(--paper3);
+      border: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--ink4);
+      letter-spacing: 0.06em;
+    }
+
+    .art-byline {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .art-channel {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+    .art-dot {
+      width: 3px; height: 3px;
+      border-radius: 50%;
+      background: var(--ink4);
+      flex-shrink: 0;
+    }
+    .art-date {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--ink4);
+    }
+    .art-no-transcript {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: #a06030;
+      letter-spacing: 0.04em;
+    }
+    .art-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+    .art-tldr {
+      font-family: var(--body);
+      font-size: 13px;
+      color: var(--ink2);
+      line-height: 1.7;
+      margin-bottom: 14px;
+    }
+    .art-lower {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 20px;
+    }
+    .art-tk-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink4);
+      margin-bottom: 6px;
+    }
+    .art-tk-list { list-style: none; }
+    .art-tk-list li {
+      font-family: var(--body);
+      font-size: 12.5px;
+      color: var(--ink2);
+      line-height: 1.5;
+      padding: 4px 0 4px 16px;
+      position: relative;
+      border-bottom: 1px dotted var(--rule);
+    }
+    .art-tk-list li:last-child { border-bottom: none; }
+    .art-tk-list li::before {
+      content: '\2013';
+      position: absolute;
+      left: 0;
+      color: var(--ink3);
+      font-family: var(--mono);
+    }
+    .art-why {
+      border: 1px solid var(--green-dim);
+      border-left: 3px solid var(--green);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background: var(--green-bg);
+    }
+    .art-why-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 5px;
+    }
+    .art-why-text {
+      font-family: var(--body);
+      font-size: 12.5px;
+      font-style: italic;
+      color: #2a4830;
+      line-height: 1.55;
+    }
+    .watch-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red);
+      text-decoration: none;
+      border-bottom: 1px solid var(--red-dim);
+      padding-bottom: 1px;
+      transition: border-color 0.12s;
+    }
+    .watch-link:hover { border-color: var(--red); }
+
+    /* ERROR */
+    .error-banner {
+      border-left: 3px solid var(--red);
+      background: #f8f0ec;
+      padding: 11px 14px;
+      font-family: var(--body);
+      font-size: 13px;
+      color: #6a2020;
+      margin-bottom: 20px;
+    }
+    .error-title {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 4px;
+    }
+
+    /* LOADING */
+    #loading-state { display: none; }
+    .skel-row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      border-top: 1px solid var(--rule);
+      padding: 22px 0;
+    }
+    .skel {
+      background: linear-gradient(90deg, var(--paper2) 25%, var(--paper3) 50%, var(--paper2) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .skel-img { width: 120px; height: 68px; }
+    .skel-line { height: 11px; margin-bottom: 9px; }
+
+    /* TIMESTAMP */
+    .generated-at {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.06em;
+      color: var(--ink4);
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 700px) {
+      .body-wrap { padding: 20px 16px 60px; }
+      .masthead-inner { padding: 0 16px; }
+      .masthead-title { font-size: 20px; }
+      .masthead-dateline { display: none; }
+      .article-row { grid-template-columns: 1fr; }
+      .art-thumb-col { display: none; }
+      .art-lower { grid-template-columns: 1fr; }
+      .channel-grid { grid-template-columns: 1fr 1fr; }
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─── AI TOOLS SECTION ───────────────────────────────────────── */
+    #ai-tools-section { margin-top: 44px; padding-top: 28px; border-top: 3px double var(--rule2); }
+
+    #tools-fetch-btn {
+      background: transparent;
+      border: 1px solid var(--rule2);
+      color: var(--ink3);
+      padding: 5px 15px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.12s, border-color 0.12s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+    #tools-fetch-btn:hover { color: var(--ink); border-color: var(--ink3); }
+    #tools-fetch-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    #tools-fetch-btn .spinner {
+      width: 10px; height: 10px;
+      border: 1.5px solid rgba(138,128,106,0.25);
+      border-top-color: var(--ink3);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    #tools-fetch-btn.loading .spinner { display: block; }
+    #tools-fetch-btn.loading .btn-text { display: none; }
+
+    .tools-snapshot-bar {
+      font-family: var(--body);
+      font-size: 14px;
+      font-style: italic;
+      color: var(--ink2);
+      border-left: 2px solid var(--rule2);
+      padding-left: 16px;
+      margin-bottom: 22px;
+      line-height: 1.65;
+      max-width: 740px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      border: 1px solid var(--rule);
+      margin-bottom: 12px;
+    }
+
+    .tool-card {
+      padding: 20px 20px 18px;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      position: relative;
+      background: var(--paper);
+      transition: background 0.1s;
+    }
+    .tool-card:hover { background: var(--paper2); }
+    .tool-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 3px;
+      background: transparent;
+      transition: background 0.1s;
+    }
+    .tool-card:nth-child(1)::before { background: var(--red); }
+    .tool-card:nth-child(2)::before { background: #7a5020; }
+    .tool-card:nth-child(3)::before { background: var(--ink3); }
+    .tool-card:nth-child(4)::before { background: var(--ink4); }
+    .tool-card:nth-child(5)::before { background: var(--rule2); }
+
+    .tool-rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .tool-rank {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+    .tool-card:nth-child(1) .tool-rank { color: var(--red); }
+    .tool-card:nth-child(2) .tool-rank { color: #7a5020; }
+    .tool-card:nth-child(3) .tool-rank { color: var(--ink3); }
+    .tool-card:nth-child(4) .tool-rank { color: var(--ink4); }
+    .tool-card:nth-child(5) .tool-rank { color: var(--ink4); }
+
+    .tool-pricing-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border: 1px solid var(--rule);
+      color: var(--ink3);
+      background: var(--paper3);
+    }
+
+    .tool-name {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+    .tool-tagline {
+      font-family: var(--body);
+      font-size: 12.5px;
+      font-style: italic;
+      color: var(--ink3);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .tool-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tool-badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border: 1px solid;
+    }
+    .tool-badge-cat {
+      color: var(--ink2);
+      border-color: var(--rule2);
+      background: var(--paper2);
+    }
+    .tool-badge-src {
+      color: #1a3a6a;
+      border-color: rgba(26,58,106,0.3);
+      background: rgba(26,58,106,0.04);
+    }
+    .tool-desc {
+      font-family: var(--body);
+      font-size: 13px;
+      color: var(--ink2);
+      line-height: 1.68;
+      margin-bottom: 13px;
+    }
+    .tool-why {
+      border: 1px solid var(--green-dim);
+      border-left: 3px solid var(--green);
+      padding: 9px 12px;
+      background: var(--green-bg);
+      margin-bottom: 14px;
+    }
+    .tool-why-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    .tool-why-text {
+      font-family: var(--body);
+      font-size: 12px;
+      font-style: italic;
+      color: #2a4830;
+      line-height: 1.55;
+    }
+    .tool-footer {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .tool-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--red);
+      text-decoration: none;
+      border-bottom: 1px solid var(--red-dim);
+      padding-bottom: 1px;
+      transition: border-color 0.12s;
+    }
+    .tool-link:hover { border-color: var(--red); }
+    .tool-link-src {
+      color: var(--ink3);
+      border-color: var(--rule2);
+      font-size: 9px;
+    }
+    .tool-link-src:hover { border-color: var(--ink3); }
+
+    /* TOOL SKELETONS */
+    .tool-skel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      border: 1px solid var(--rule);
+    }
+    .tool-skel-card {
+      padding: 20px;
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    /* ─────────────────────────────────────────────────────────────── */
+  </style>
+</head>
+<body>
+
+<div class="masthead-wrap">
+  <div class="masthead-inner">
+    <div class="masthead-top">
+      <span class="masthead-dateline" id="masthead-date"></span>
+      <div class="masthead-title">Tech Intel</div>
+      <div class="masthead-actions">
+        <button id="generate-btn">
+          <div class="spinner"></div>
+          <span class="btn-text">Generate Briefing</span>
+        </button>
+        <form method="POST" action="/logout" style="margin:0">
+          <button type="submit" class="signout-btn">Sign out</button>
+        </form>
+      </div>
+    </div>
+    <div class="masthead-sub">
+      <span class="masthead-kicker" id="selected-count">0 channels selected</span>
+    </div>
+  </div>
+</div>
+
+<div class="body-wrap">
+
+  <div class="section-head">
+    <span class="section-kicker">Sources</span>
+    <div class="section-rule"></div>
+    <span class="section-note">Select up to 7 channels</span>
+  </div>
+  <div class="channel-grid" id="channel-grid"></div>
+
+  <hr class="section-divider" />
+
+  <div id="loading-state">
+    <div class="section-head" style="margin-bottom:20px">
+      <span class="section-kicker">Typesetting</span>
+      <div class="section-rule"></div>
+    </div>
+    <div id="skel-container"></div>
+  </div>
+
+  <div id="results">
+    <div id="error-area"></div>
+    <div class="generated-at" id="generated-at"></div>
+    <div id="signal-area"></div>
+    <div class="section-head">
+      <span class="section-kicker">Latest</span>
+      <div class="section-rule"></div>
+    </div>
+    <div id="video-grid"></div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     NEWEST AI TOOLS AVAILABLE TO TRY AND TEST
+     ══════════════════════════════════════════════════════════════════ -->
+<div class="body-wrap" id="ai-tools-section" style="padding-top:0">
+
+  <div style="border-top:3px double var(--rule2);padding-top:28px;margin-bottom:20px">
+    <div class="section-head" style="margin-bottom:6px">
+      <span class="section-kicker" style="color:#1a3a6a;letter-spacing:0.14em">Newest AI Tools Available to Try&nbsp;&amp;&nbsp;Test</span>
+      <div class="section-rule"></div>
+      <span class="section-note">Top 5 · 6 platforms</span>
+      <button id="tools-fetch-btn" style="margin-left:12px">
+        <div class="spinner"></div>
+        <span class="btn-text">Fetch Latest &rarr;</span>
+      </button>
+    </div>
+    <div style="font-family:var(--mono);font-size:9px;color:var(--ink4);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:2px">
+      Searching: There's An AI For That &nbsp;&bull;&nbsp; Product Hunt &nbsp;&bull;&nbsp; Futurepedia &nbsp;&bull;&nbsp; Ben's Bites &nbsp;&bull;&nbsp; The Rundown AI &nbsp;&bull;&nbsp; AI Tool Hunt
+    </div>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div id="tools-loading" style="display:none">
+    <div class="tool-skel-grid" id="tools-skel-container"></div>
+  </div>
+
+  <!-- Error -->
+  <div id="tools-error"></div>
+
+  <!-- Results -->
+  <div id="tools-results" style="display:none">
+    <div class="generated-at" id="tools-generated-at"></div>
+    <div id="tools-snapshot"></div>
+    <div class="tools-grid" id="tools-grid"></div>
+    <div style="font-family:var(--mono);font-size:9px;color:var(--ink4);letter-spacing:0.05em;margin-top:10px;padding-top:10px;border-top:1px solid var(--rule)">
+      Rankings by novelty &amp; usefulness · Data sourced via web search · Refresh anytime for latest launches
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const CATEGORY_COLORS = {
+    'Coding':    '#1a3a6a',
+    'AI News':   '#4a1a6a',
+    'Startup':   '#1a4a1a',
+    'Deep Tech': '#6a3a1a',
+    'Research':  '#5a4a10',
+    'AI Tools':  '#1a4a4a',
+    'AI Agents': '#6a1a3a',
+  };
+
+  let channels = [];
+  let selected = new Set();
+
+  document.getElementById('masthead-date').textContent =
+    new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  async function init() {
+    const res = await fetch('/api/channels');
+    channels = await res.json();
+    const grid = document.getElementById('channel-grid');
+    channels.forEach(ch => {
+      if (ch.isDefault) selected.add(ch.handle);
+      const card = document.createElement('div');
+      card.className = 'ch-card' + (ch.isDefault ? ' selected' : '');
+      card.dataset.handle = ch.handle;
+      const color = CATEGORY_COLORS[ch.category] || '#444';
+      card.innerHTML = `
+        <div class="ch-top">
+          <div class="ch-name">${ch.name}</div>
+          <div class="ch-check">&#10003;</div>
+        </div>
+        <span class="ch-cat" style="color:${color}">${ch.category}</span>
+        ${ch.bio ? `<span class="ch-bio">${ch.bio}</span>` : ''}
+      `;
+      card.addEventListener('click', () => toggleChannel(ch.handle));
+      grid.appendChild(card);
+    });
+    updateUI();
+  }
+
+  function toggleChannel(handle) {
+    if (selected.has(handle)) {
+      selected.delete(handle);
+    } else {
+      if (selected.size >= 7) return;
+      selected.add(handle);
+    }
+    updateUI();
+  }
+
+  function updateUI() {
+    const count = selected.size;
+    document.getElementById('selected-count').textContent =
+      count + ' channel' + (count !== 1 ? 's' : '') + ' selected';
+    document.querySelectorAll('.ch-card').forEach(card => {
+      const h = card.dataset.handle;
+      const isSel = selected.has(h);
+      card.classList.toggle('selected', isSel);
+      card.classList.toggle('disabled', !isSel && count >= 7);
+    });
+  }
+
+  document.getElementById('generate-btn').addEventListener('click', generate);
+
+  async function generate() {
+    const btn = document.getElementById('generate-btn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('error-area').innerHTML = '';
+
+    const loadDiv = document.getElementById('loading-state');
+    const skelContainer = document.getElementById('skel-container');
+    skelContainer.innerHTML = Array(5).fill(`
+      <div class="skel-row">
+        <div style="padding-right:20px"><div class="skel skel-img"></div></div>
+        <div>
+          <div class="skel skel-line" style="width:28%;margin-bottom:10px"></div>
+          <div class="skel skel-line" style="width:68%;height:14px;margin-bottom:10px"></div>
+          <div class="skel skel-line" style="width:92%"></div>
+          <div class="skel skel-line" style="width:100%"></div>
+          <div class="skel skel-line" style="width:54%"></div>
+        </div>
+      </div>
+    `).join('');
+    loadDiv.style.display = 'block';
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ handles: Array.from(selected) })
+      });
+      const data = await res.json();
+      loadDiv.style.display = 'none';
+
+      if (!res.ok || !data.success) {
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('error-area').innerHTML = `
+          <div class="error-banner">
+            <div class="error-title">Error</div>
+            ${data.error || 'Something went wrong.'}
+          </div>`;
+        return;
+      }
+
+      renderResults(data);
+      try {
+        localStorage.setItem('techintel_last', JSON.stringify({
+          data, savedAt: new Date().toISOString(), handles: Array.from(selected)
+        }));
+      } catch(e) {}
+
+    } catch (err) {
+      loadDiv.style.display = 'none';
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('error-area').innerHTML = `
+        <div class="error-banner">
+          <div class="error-title">Network error</div>
+          ${err.message}
+        </div>`;
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+      updateUI();
+    }
+  }
+
+  function renderResults(data) {
+    const { summary, fetchErrors } = data;
+    const resultsDiv = document.getElementById('results');
+    resultsDiv.style.display = 'block';
+
+    document.getElementById('generated-at').textContent =
+      'Briefing generated ' + new Date().toLocaleString('en-US', {
+        month:'long', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'
+      });
+
+    if (fetchErrors && fetchErrors.length > 0) {
+      document.getElementById('error-area').innerHTML = `
+        <div class="error-banner" style="border-left-color:#a06030;background:#f8f4ec;color:#5a3a10;">
+          <div class="error-title" style="color:#a06030">Partial results</div>
+          ${fetchErrors.join('<br>')}
+        </div>`;
+    }
+
+    document.getElementById('signal-area').innerHTML = `
+      <div class="signal-section">
+        <span class="signal-overline">Lead signal</span>
+        <div class="signal-headline">${escHtml(summary.biggestSignal || '')}</div>
+        <div class="signal-deck">${escHtml(summary.megaSummary || '')}</div>
+      </div>`;
+
+    const grid = document.getElementById('video-grid');
+    grid.innerHTML = '';
+    (summary.videos || []).forEach(v => {
+      const row = document.createElement('div');
+      row.className = 'article-row';
+
+      const thumbHtml = v.thumbnail
+        ? `<img class="art-thumb" src="${escHtml(v.thumbnail)}" alt="" loading="lazy" onerror="this.style.display='none'">`
+        : `<div class="art-thumb-placeholder">NO IMAGE</div>`;
+
+      const dateStr = v.publishedAt
+        ? new Date(v.publishedAt).toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' })
+        : '';
+
+      const takeawaysHtml = (v.takeaways || []).map(t => `<li>${escHtml(t)}</li>`).join('');
+
+      row.innerHTML = `
+        <div class="art-thumb-col">${thumbHtml}</div>
+        <div>
+          <div class="art-byline">
+            <span class="art-channel">${escHtml(v.channel || '')}</span>
+            ${dateStr ? `<div class="art-dot"></div><span class="art-date">${dateStr}</span>` : ''}
+            ${!v.transcriptAvailable ? `<div class="art-dot"></div><span class="art-no-transcript">No transcript available</span>` : ''}
+          </div>
+          <div class="art-title">${escHtml(v.title || '')}</div>
+          <div class="art-tldr">${escHtml(v.tldr || '')}</div>
+          <div class="art-lower">
+            <div>
+              <div class="art-tk-label">Key points</div>
+              <ul class="art-tk-list">${takeawaysHtml}</ul>
+            </div>
+            <div>
+              <div class="art-why">
+                <div class="art-why-label">Why it matters</div>
+                <div class="art-why-text">${escHtml(v.whyItMatters || '')}</div>
+              </div>
+              <a class="watch-link" href="${escHtml(v.url || '#')}" target="_blank" rel="noopener">Watch on YouTube &rarr;</a>
+            </div>
+          </div>
+        </div>
+      `;
+      grid.appendChild(row);
+    });
+
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  init().then(() => {
+    try {
+      const saved = localStorage.getItem('techintel_last');
+      if (saved) {
+        const { data, savedAt, handles } = JSON.parse(saved);
+        const age = Math.round((Date.now() - new Date(savedAt)) / 60000);
+        const banner = document.createElement('div');
+        banner.style.cssText = 'font-family:var(--mono);font-size:9px;color:var(--ink4);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;letter-spacing:0.08em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:12px;';
+        banner.innerHTML = `<span>Restored &mdash; ${age < 60 ? age + ' min ago' : Math.round(age/60) + 'h ago'}</span><button onclick="localStorage.removeItem('techintel_last');this.parentElement.remove();document.getElementById('results').style.display='none'" style="background:transparent;border:1px solid var(--rule2);color:var(--ink3);padding:3px 12px;font-family:var(--mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;">Clear</button>`;
+        document.querySelector('.body-wrap').insertBefore(banner, document.querySelector('.body-wrap').firstChild);
+        renderResults(data);
+        if (handles) { selected = new Set(handles); updateUI(); }
+      }
+    } catch(e) {}
+  });
+
+  /* ═══════════════════════════════════════════════════
+     AI TOOLS SECTION
+     ═══════════════════════════════════════════════════ */
+
+  async function loadAiTools() {
+    const btn = document.getElementById('tools-fetch-btn');
+    btn.classList.add('loading');
+    btn.disabled = true;
+    document.getElementById('tools-results').style.display = 'none';
+    document.getElementById('tools-error').innerHTML = '';
+
+    // Build skeleton cards
+    const skelContainer = document.getElementById('tools-skel-container');
+    skelContainer.innerHTML = Array(5).fill(`
+      <div class="tool-skel-card">
+        <div class="skel skel-line" style="width:18%;margin-bottom:10px"></div>
+        <div class="skel skel-line" style="width:55%;height:15px;margin-bottom:8px"></div>
+        <div class="skel skel-line" style="width:80%;margin-bottom:14px"></div>
+        <div class="skel skel-line" style="width:30%;margin-bottom:14px"></div>
+        <div class="skel skel-line" style="width:96%"></div>
+        <div class="skel skel-line" style="width:88%"></div>
+        <div class="skel skel-line" style="width:60%;margin-bottom:14px"></div>
+        <div class="skel skel-line" style="width:92%;height:44px"></div>
+      </div>
+    `).join('');
+    document.getElementById('tools-loading').style.display = 'block';
+
+    try {
+      const res = await fetch('/api/ai-tools');
+      const data = await res.json();
+      document.getElementById('tools-loading').style.display = 'none';
+
+      if (!res.ok || !data.success) {
+        document.getElementById('tools-error').innerHTML = `
+          <div class="error-banner">
+            <div class="error-title">Error fetching AI tools</div>
+            ${escHtml(data.error || 'Something went wrong. Check that ANTHROPIC_API_KEY is set in Replit Secrets.')}
+          </div>`;
+        return;
+      }
+
+      renderTools(data);
+      try {
+        localStorage.setItem('techintel_tools', JSON.stringify({ data, savedAt: new Date().toISOString() }));
+      } catch(e) {}
+
+    } catch (err) {
+      document.getElementById('tools-loading').style.display = 'none';
+      document.getElementById('tools-error').innerHTML = `
+        <div class="error-banner">
+          <div class="error-title">Network error</div>
+          ${escHtml(err.message)}
+        </div>`;
+    } finally {
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+
+  function renderTools(data) {
+    const { tools = [], searchedAt, snapshot } = data;
+
+    const fetchedDate = searchedAt
+      ? new Date(searchedAt).toLocaleString('en-US', { month:'long', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' })
+      : new Date().toLocaleString('en-US', { month:'long', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit' });
+    document.getElementById('tools-generated-at').textContent = 'Fetched ' + fetchedDate;
+
+    const snapshotEl = document.getElementById('tools-snapshot');
+    snapshotEl.innerHTML = snapshot
+      ? `<div class="tools-snapshot-bar">${escHtml(snapshot)}</div>`
+      : '';
+
+    const RANK_LABELS = ['#1 — Top Pick', '#2 — Runner Up', '#3 — Worth Watching', '#4 — Solid Find', '#5 — One to Know'];
+
+    const grid = document.getElementById('tools-grid');
+    grid.innerHTML = '';
+    tools.slice(0, 5).forEach((t, i) => {
+      const card = document.createElement('div');
+      card.className = 'tool-card';
+      card.innerHTML = `
+        <div class="tool-rank-row">
+          <span class="tool-rank">${escHtml(RANK_LABELS[i] || ('#' + (i+1)))}</span>
+          ${t.pricing ? `<span class="tool-pricing-badge">${escHtml(t.pricing)}</span>` : ''}
+        </div>
+        <div class="tool-name">${escHtml(t.name || 'Unnamed Tool')}</div>
+        <div class="tool-tagline">${escHtml(t.tagline || '')}</div>
+        <div class="tool-badges">
+          ${t.category ? `<span class="tool-badge tool-badge-cat">${escHtml(t.category)}</span>` : ''}
+          ${t.source   ? `<span class="tool-badge tool-badge-src">${escHtml(t.source)}</span>` : ''}
+        </div>
+        <div class="tool-desc">${escHtml(t.description || '')}</div>
+        ${t.whyTryIt ? `
+          <div class="tool-why">
+            <div class="tool-why-label">Why try it</div>
+            <div class="tool-why-text">${escHtml(t.whyTryIt)}</div>
+          </div>` : ''}
+        <div class="tool-footer">
+          ${t.toolUrl   ? `<a class="tool-link" href="${escHtml(t.toolUrl)}" target="_blank" rel="noopener">Try it &rarr;</a>` : ''}
+          ${t.sourceUrl ? `<a class="tool-link tool-link-src" href="${escHtml(t.sourceUrl)}" target="_blank" rel="noopener">View listing &rarr;</a>` : ''}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    document.getElementById('tools-results').style.display = 'block';
+    document.getElementById('ai-tools-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.getElementById('tools-fetch-btn').addEventListener('click', loadAiTools);
+
+  // Restore cached tools on page load
+  try {
+    const cached = localStorage.getItem('techintel_tools');
+    if (cached) {
+      const { data, savedAt } = JSON.parse(cached);
+      const ageMin = Math.round((Date.now() - new Date(savedAt)) / 60000);
+      renderTools(data);
+      const genEl = document.getElementById('tools-generated-at');
+      genEl.textContent += ` · Cached ${ageMin < 60 ? ageMin + ' min ago' : Math.round(ageMin/60) + 'h ago'}`;
+    }
+  } catch(e) {}
+
+</script>
+</body>
+</html>
